@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="Rover Steering v1">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.038189 1.4028E-08 -0.10657"
+        rpy="0 0 0" />
+      <mass
+        value="5.3544" />
+      <inertia
+        ixx="0.51667"
+        ixy="2.6822E-06"
+        ixz="0.0021187"
+        iyy="0.44286"
+        iyz="5.3712E-09"
+        izz="0.91433" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.62745 0.62745 0.62745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="steer1_link">
+    <inertial>
+      <origin
+        xyz="-0.00087464 -1.9867E-08 -0.185"
+        rpy="0 0 0" />
+      <mass
+        value="4.662" />
+      <inertia
+        ixx="0.039839"
+        ixy="5.1891E-09"
+        ixz="-5.3223E-09"
+        iyy="0.02869"
+        iyz="1.7198E-10"
+        izz="0.02869" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer1_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.96078 0.96078 0.96471 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="steer1_joint"
+    type="continuous">
+    <origin
+      xyz="0.425 0.425 -0.1885"
+      rpy="0 0 1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="steer1_link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="5"
+      velocity="14.4" />
+  </joint>
+  <link
+    name="wheel1_link">
+    <inertial>
+      <origin
+        xyz="1.9869E-08 1.9968E-08 -0.079149"
+        rpy="0 0 0" />
+      <mass
+        value="4.6609" />
+      <inertia
+        ixx="0.02869"
+        ixy="-1.7072E-10"
+        ixz="5.1892E-09"
+        iyy="0.02869"
+        iyz="5.3209E-09"
+        izz="0.039839" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel1_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.098039 0.098039 0.098039 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel1_joint"
+    type="continuous">
+    <origin
+      xyz="-0.08 0 -0.185"
+      rpy="1.5708 0 -1.5708" />
+    <parent
+      link="steer1_link" />
+    <child
+      link="wheel1_link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="4.33"
+      velocity="49" />
+  </joint>
+  <link
+    name="steer2_link">
+    <inertial>
+      <origin
+        xyz="-0.00087463 1.9098E-08 -0.185"
+        rpy="0 0 0" />
+      <mass
+        value="4.662" />
+      <inertia
+        ixx="0.039839"
+        ixy="-5.0174E-09"
+        ixz="-5.2922E-09"
+        iyy="0.02869"
+        iyz="-1.4328E-10"
+        izz="0.02869" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer2_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.96078 0.96078 0.96471 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="steer2_joint"
+    type="continuous">
+    <origin
+      xyz="-0.42458 0.425 -0.1885"
+      rpy="0 0 1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="steer2_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="5"
+      velocity="14.4" />
+  </joint>
+  <link
+    name="wheel2_link">
+    <inertial>
+      <origin
+        xyz="-1.8996E-08 1.9916E-08 -0.079149"
+        rpy="0 0 0" />
+      <mass
+        value="4.6608" />
+      <inertia
+        ixx="0.02869"
+        ixy="1.4201E-10"
+        ixz="-5.016E-09"
+        iyy="0.02869"
+        iyz="5.2923E-09"
+        izz="0.039839" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel2_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.098039 0.098039 0.098039 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel2_joint"
+    type="continuous">
+    <origin
+      xyz="-0.08 0 -0.185"
+      rpy="1.5708 0 -1.5708" />
+    <parent
+      link="steer2_link" />
+    <child
+      link="wheel2_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="4.33"
+      velocity="49" />
+  </joint>
+  <link
+    name="steer3_link">
+    <inertial>
+      <origin
+        xyz="0.00087463 -1.9027E-08 -0.185"
+        rpy="0 0 0" />
+      <mass
+        value="4.662" />
+      <inertia
+        ixx="0.039839"
+        ixy="-5.0099E-09"
+        ixz="5.303E-09"
+        iyy="0.02869"
+        iyz="1.5972E-10"
+        izz="0.02869" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer3_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.96078 0.96078 0.96471 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="steer3_joint"
+    type="continuous">
+    <origin
+      xyz="0.425 -0.425 -0.1885"
+      rpy="0 0 1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="steer3_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="5"
+      velocity="14.4" />
+  </joint>
+  <link
+    name="wheel3_link">
+    <inertial>
+      <origin
+        xyz="1.9002E-08 -1.9979E-08 -0.079149"
+        rpy="0 0 0" />
+      <mass
+        value="4.6608" />
+      <inertia
+        ixx="0.02869"
+        ixy="1.5896E-10"
+        ixz="5.0096E-09"
+        iyy="0.02869"
+        iyz="-5.3024E-09"
+        izz="0.039839" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel3_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.098039 0.098039 0.098039 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel3_joint"
+    type="continuous">
+    <origin
+      xyz="0.08 0 -0.185"
+      rpy="-1.5708 0 -1.5708" />
+    <parent
+      link="steer3_link" />
+    <child
+      link="wheel3_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="4.33"
+      velocity="49" />
+  </joint>
+  <link
+    name="steer4_link">
+    <inertial>
+      <origin
+        xyz="0.00087464 1.9832E-08 -0.185"
+        rpy="0 0 0" />
+      <mass
+        value="4.662" />
+      <inertia
+        ixx="0.039839"
+        ixy="5.178E-09"
+        ixz="5.3424E-09"
+        iyy="0.02869"
+        iyz="-1.6409E-10"
+        izz="0.02869" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer4_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.96078 0.96078 0.96471 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/steer4_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="steer4_joint"
+    type="continuous">
+    <origin
+      xyz="-0.42458 -0.425 -0.1885"
+      rpy="0 0 1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="steer4_link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="5"
+      velocity="14.4" />
+  </joint>
+  <link
+    name="wheel4_link">
+    <inertial>
+      <origin
+        xyz="-1.9834E-08 -2.009E-08 -0.079149"
+        rpy="0 0 0" />
+      <mass
+        value="4.6609" />
+      <inertia
+        ixx="0.02869"
+        ixy="-1.6283E-10"
+        ixz="-5.178E-09"
+        iyy="0.02869"
+        iyz="-5.3409E-09"
+        izz="0.039839" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel4_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.098039 0.098039 0.098039 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_steering_v1/meshes/wheel4_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel4_joint"
+    type="continuous">
+    <origin
+      xyz="0.08 0 -0.185"
+      rpy="-1.5708 0 -1.5708" />
+    <parent
+      link="steer4_link" />
+    <child
+      link="wheel4_link" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="4.33"
+      velocity="49" />
+  </joint>
+</robot>

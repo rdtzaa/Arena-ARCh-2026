@@ -1,70 +1,73 @@
-# Arena ARCh 2025 untuk Gazebo Classic 11
+# Arena ARCh 2026: workspace simulasi (ROS 2 Humble + Gazebo Classic 11)
 
-Arena dibangun dari hasil scan LiDAR `ARCh_2025_1_3m.ply` dan prop STL lomba
-menggunakan `tools/build_arena.py`. Semua perintah di bawah dijalankan dari root repo ini.
+| Package | Isi |
+|---|---|
+| [`src/arch_arena`](src/arch_arena) | Arena lomba ARCh 2025 dari scan LiDAR (terrain, dinding, 4 prop) + launch Gazebo |
+| [`src/rover_steering_v1`](src/rover_steering_v1) | Rover Steering v1 (ekspor SolidWorks) + URDF Gazebo differential drive + launch spawn ke arena |
+
+## Build
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+```
 
 ## Menjalankan
 
 ```bash
-# Gazebo saja
-./run_arena.sh
+# arena + rover (default spawn x=10 y=-10, menghadap +x)
+ros2 launch rover_steering_v1 gazebo_arena.launch.py
+ros2 launch rover_steering_v1 gazebo_arena.launch.py gui:=false x:=5 y:=-8 yaw:=1.57
 
-# ROS 2 Humble (gazebo_ros; /spawn_entity tersedia untuk spawn robot)
-source /opt/ros/humble/setup.bash
-ros2 launch launch/arch_arena.launch.py            # dengan GUI
-ros2 launch launch/arch_arena.launch.py gui:=false # headless
+# menggerakkan rover (terminal lain)
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}, angular: {z: 0.3}}"
+
+# arena saja
+ros2 launch arch_arena arch_arena.launch.py
 ```
 
-Kalau world dibuka dengan cara lain, tambahkan folder `models/` repo ini ke `GAZEBO_MODEL_PATH`.
+## Antarmuka rover
 
-## Isi
-
-| Path | Isi |
+| Topik / frame | Keterangan |
 |---|---|
-| `worlds/arch_arena.world` | World: arena + 4 prop + matahari + lantai pengaman di luar arena |
-| `models/arch_arena` | Terrain: visual OBJ bertekstur (10 cm, 410k segitiga), collision STL (20 cm, 102k segitiga), dinding batas berupa box |
-| `models/arch_lander`, `arch_solar_array`, `arch_processing_plant`, `arch_comms_tower` | Prop dari STL lomba, sudah dikonversi ke meter dengan origin di tengah-bawah |
+| `/cmd_vel` (`geometry_msgs/Twist`) | masukan: `linear.x` (m/s), `angular.z` (rad/s) |
+| `/odom` (`nav_msgs/Odometry`) | odometri dari plugin diff_drive (`odom` → `base_footprint`) |
+| `/joint_states` | posisi/kecepatan 4 roda |
+| `/tf`, `/robot_description` | dari `robot_state_publisher` (`use_sim_time`) |
+| frame | `odom` → `base_footprint` (di tanah) → `base_link` (pelat atas, +0,515 m) → `steerN_link` → `wheelN_link` |
 
-## Koordinat
+Model Gazebo ada di `src/rover_steering_v1/urdf/rover_gazebo.urdf.xacro`. File URDF hasil
+ekspor SolidWorks tidak diubah. Pengaturan untuk simulasi:
 
-Koordinat **sama persis dengan point cloud** (meter, z ke atas). Lapangan kira-kira
-x −34,2 … 33,9 m dan y −15,2 … 13 m, dengan lantai di z ≈ −0,35 … 0,1 m.
-Spawn robot di z ≈ 0,3 m (misalnya `-x 0 -y -12 -z 0.3`).
+- **Differential drive 4 roda (skid-steer)**: joint steering dikunci lurus (`fixed`). Roda
+  kiri adalah 1 dan 2, roda kanan 3 dan 4. Sumbu roda diseragamkan karena di hasil ekspor
+  wheel2 dan wheel4 berputar terbalik.
+- **Collision sederhana**: silinder untuk roda (r 0,1412 m, lebar 0,165 m) dan box untuk
+  bodi. Mesh asli hanya dipakai untuk tampilan.
+- **Gesekan ban**: longitudinal 1,0, lateral 0,5, dengan `fdir1` = sumbu roda. Tanpa
+  `fdir1`, ODE memberi gesekan berbeda pada roda diagonal, dan karena jarak roda
+  depan–belakang ≈ jarak kiri–kanan, rover tidak bisa berbelok di tempat.
+- **Torsi roda maks. 20 Nm** (argumen launch `max_wheel_torque`). Nilai `effort` 4,33 Nm di
+  URDF ekspor **tidak cukup**: dengan massa rover 42,6 kg (sudah dipastikan sesuai rover
+  asli) rover tidak bisa berbelok dan meluncur di turunan.
 
-| Objek | x | y | yaw |
-|---|---|---|---|
-| Lander | −6,60 | −3,10 | 169,5° |
-| Solar Array | 20,05 | −3,75 | 65,8° |
-| Processing Plant | −22,50 | 4,60 | 209,8° |
-| Comms Tower | −9,60 | 5,35 | 219,5° |
-| Pintu masuk (dinding bawah, y ≈ −15,3) | −5,8 … −3,5 dan 3,7 … 5,4 | | |
+Hasil uji di arena (20 Nm): maju 0,49/0,5 m/s, mundur 0,28/0,3 m/s, belok di tempat
+0,46/0,5 rad/s, berhenti meluncur 4 cm.
 
-Pose prop diperkirakan otomatis dengan mencocokkan footprint STL dengan scan.
+## Dimensi rover (dihitung dari mesh URDF)
 
-## Batasan
+| | |
+|---|---|
+| Panjang × lebar × tinggi total | 1,128 × 1,010 × 0,515 m |
+| Bodi (`base_link`) | 0,974 × 0,922 × 0,231 m |
+| Roda | diameter 0,282 m, lebar 0,165 m |
+| Wheelbase (depan–belakang) / track (pusat roda kiri–kanan) | 0,850 m / 0,862 m |
+| Ground clearance bawah bodi / bawah motor hub roda | 0,315 m / 0,071 m |
+| Massa total | 42,65 kg |
 
-- **Terrain 2,5D**: satu ketinggian per sel 10 cm. Kawah, gundukan, parit, dan batu
-  terekam dengan baik, tetapi bagian yang menggantung (overhang) akan menjadi padat.
-- **Scan dipotong di ±3 m**, tetapi tidak ada bagian lapangan yang lebih tinggi dari itu
-  selain prop, dan prop memakai STL lengkap.
-- **Objek yang dihapus dari scan**: prop (diganti dengan STL), dinding (diganti dengan box),
-  semua yang berada di luar dinding (tribun, kontainer), noise LiDAR, dan 26 objek
-  setinggi ±1,3–1,8 m di tepi lapangan yang tampaknya orang. Kalau ternyata ada yang
-  merupakan tiang asli, set `REMOVE_PEOPLE = False` di `tools/build_arena.py`.
-- **Sisi atas lapangan (y ≈ 13) terbuka**, karena memang tidak ada dinding di scan. Di luar
-  terrain ada bidang datar di z ≈ −0,41 supaya robot tidak jatuh tanpa batas.
+## Data mentah
 
-## Membangun ulang
-
-Data mentah (point cloud `ARCh_2025_1_3m.ply` dan folder `Props/` berisi
-`LANDER.stl`, `SOLAR ARRAY.stl`, `PROCESSING PLANT.stl`, `COMMS TOWER.stl`) **tidak
-disertakan di repo ini**. Ambil dari komunitas lomba, lalu berikan path-nya sebagai
-argumen. Hasil build menimpa `models/` dan `worlds/` di repo ini.
-
-```bash
-python3 -I tools/build_arena.py <path>/ARCh_2025_1_3m.ply <path>/Props .
-python3 -I tools/verify.py <path>/ARCh_2025_1_3m.ply <path>/Props . /tmp/out   # hillshade + overlay prop
-```
-
-Parameter (resolusi, area crop, dinding, filter orang) ada di bagian atas
-`tools/build_arena.py`. Proses build hanya butuh numpy, scipy, OpenCV, dan sekitar 5 detik.
+Point cloud dan STL prop asli dari komunitas lomba tidak disertakan. Lihat
+[`src/arch_arena/README.md`](src/arch_arena/README.md) untuk membangun ulang arena.

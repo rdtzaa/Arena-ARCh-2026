@@ -1,0 +1,351 @@
+<?xml version="1.0"?>
+<robot name="rover_steering_v1_simple">
+
+  <!-- Base Link with Box Shape -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="5.0"/>
+      <inertia ixx="0.5" ixy="0" ixz="0" iyy="0.4" iyz="0" izz="0.9"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.0 0.6 0.3"/>
+      </geometry>
+      <material name="rover_body">
+        <color rgba="0.7 0.7 0.7 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.0 0.6 0.3"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front Left Steering -->
+  <link name="steer1_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+      <material name="steering">
+        <color rgba="0.9 0.9 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front Left Wheel -->
+  <link name="wheel1_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.02" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+      <material name="wheel">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front Right Steering -->
+  <link name="steer2_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+      <material name="steering">
+        <color rgba="0.9 0.9 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Front Right Wheel -->
+  <link name="wheel2_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.02" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+      <material name="wheel">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Rear Left Steering -->
+  <link name="steer3_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+      <material name="steering">
+        <color rgba="0.9 0.9 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Rear Left Wheel -->
+  <link name="wheel3_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.02" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+      <material name="wheel">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Rear Right Steering -->
+  <link name="steer4_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+      <material name="steering">
+        <color rgba="0.9 0.9 0.9 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Rear Right Wheel -->
+  <link name="wheel4_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.02" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+      <material name="wheel">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joints -->
+  <!-- Base to Front Left Steering -->
+  <joint name="steer1_joint" type="continuous">
+    <origin xyz="0.3 0.2 -0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="steer1_link"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Front Left Steering to Wheel -->
+  <joint name="wheel1_joint" type="continuous">
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <parent link="steer1_link"/>
+    <child link="wheel1_link"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Base to Front Right Steering -->
+  <joint name="steer2_joint" type="continuous">
+    <origin xyz="0.3 -0.2 -0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="steer2_link"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Front Right Steering to Wheel -->
+  <joint name="wheel2_joint" type="continuous">
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <parent link="steer2_link"/>
+    <child link="wheel2_link"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Base to Rear Left Steering -->
+  <joint name="steer3_joint" type="continuous">
+    <origin xyz="-0.3 0.2 -0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="steer3_link"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Rear Left Steering to Wheel -->
+  <joint name="wheel3_joint" type="continuous">
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <parent link="steer3_link"/>
+    <child link="wheel3_link"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Base to Rear Right Steering -->
+  <joint name="steer4_joint" type="continuous">
+    <origin xyz="-0.3 -0.2 -0.2" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="steer4_link"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Rear Right Steering to Wheel -->
+  <joint name="wheel4_joint" type="continuous">
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <parent link="steer4_link"/>
+    <child link="wheel4_link"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Gazebo Plugins -->
+  <gazebo>
+    <!-- Joint State Publisher -->
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+    </plugin>
+    
+    <!-- Individual Joint Position Controllers -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>wheel1_joint</joint_name>
+      <topic>/wheel1_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>wheel2_joint</joint_name>
+      <topic>/wheel2_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>wheel3_joint</joint_name>
+      <topic>/wheel3_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>wheel4_joint</joint_name>
+      <topic>/wheel4_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>steer1_joint</joint_name>
+      <topic>/steer1_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>steer2_joint</joint_name>
+      <topic>/steer2_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>steer3_joint</joint_name>
+      <topic>/steer3_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>steer4_joint</joint_name>
+      <topic>/steer4_cmd</topic>
+      <p_gain>1000</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>0</d_gain>
+    </plugin>
+  </gazebo>
+
+</robot>
