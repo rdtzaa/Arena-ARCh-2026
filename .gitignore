@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+
+# generated helper for tools/verify.py (rebuilt by tools/build_arena.py)
+models/arch_arena/meshes/heightgrid_10cm.npy
+
+# raw competition data is not part of this repo
+*.ply
+*.blend

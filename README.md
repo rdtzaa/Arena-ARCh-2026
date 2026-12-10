@@ -1,21 +1,21 @@
 # Arena ARCh 2025 untuk Gazebo Classic 11
 
-Arena dibangun dari hasil scan LiDAR `LiDAR/ARCh_2025_1_3m.ply` dan prop STL di `Props/`
-menggunakan `tools/build_arena.py`.
+Arena dibangun dari hasil scan LiDAR `ARCh_2025_1_3m.ply` dan prop STL lomba
+menggunakan `tools/build_arena.py`. Semua perintah di bawah dijalankan dari root repo ini.
 
 ## Menjalankan
 
 ```bash
 # Gazebo saja
-./gazebo/run_arena.sh
+./run_arena.sh
 
 # ROS 2 Humble (gazebo_ros; /spawn_entity tersedia untuk spawn robot)
 source /opt/ros/humble/setup.bash
-ros2 launch gazebo/launch/arch_arena.launch.py            # dengan GUI
-ros2 launch gazebo/launch/arch_arena.launch.py gui:=false # headless
+ros2 launch launch/arch_arena.launch.py            # dengan GUI
+ros2 launch launch/arch_arena.launch.py gui:=false # headless
 ```
 
-Kalau world dibuka dengan cara lain, tambahkan `gazebo/models` ke `GAZEBO_MODEL_PATH`.
+Kalau world dibuka dengan cara lain, tambahkan folder `models/` repo ini ke `GAZEBO_MODEL_PATH`.
 
 ## Isi
 
@@ -56,9 +56,14 @@ Pose prop diperkirakan otomatis dengan mencocokkan footprint STL dengan scan.
 
 ## Membangun ulang
 
+Data mentah (point cloud `ARCh_2025_1_3m.ply` dan folder `Props/` berisi
+`LANDER.stl`, `SOLAR ARRAY.stl`, `PROCESSING PLANT.stl`, `COMMS TOWER.stl`) **tidak
+disertakan di repo ini**. Ambil dari komunitas lomba, lalu berikan path-nya sebagai
+argumen. Hasil build menimpa `models/` dan `worlds/` di repo ini.
+
 ```bash
-python3 -I tools/build_arena.py LiDAR/ARCh_2025_1_3m.ply Props gazebo
-python3 -I tools/verify.py LiDAR/ARCh_2025_1_3m.ply Props gazebo /tmp/out   # hillshade + overlay prop
+python3 -I tools/build_arena.py <path>/ARCh_2025_1_3m.ply <path>/Props .
+python3 -I tools/verify.py <path>/ARCh_2025_1_3m.ply <path>/Props . /tmp/out   # hillshade + overlay prop
 ```
 
 Parameter (resolusi, area crop, dinding, filter orang) ada di bagian atas
