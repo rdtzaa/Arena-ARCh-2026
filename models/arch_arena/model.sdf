@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="arch_arena">
+    <static>true</static>
+    <link name="terrain">
+      <collision name="collision">
+        <geometry><mesh><uri>model://arch_arena/meshes/arena_collision.stl</uri></mesh></geometry>
+        <surface>
+          <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          <contact><ode><min_depth>0.003</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <cast_shadows>false</cast_shadows>
+        <geometry><mesh><uri>model://arch_arena/meshes/arena_visual.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+    <!-- boundary walls fitted to the scan (gaps = entrances found in the scan) -->
+    <link name="wall_left_0">
+      <pose>-34.136 -1.150 0.281 0 0 1.54999</pose>
+      <collision name="collision"><geometry><box><size>28.906 0.100 1.323</size></box></geometry></collision>
+      <visual name="visual">
+        <geometry><box><size>28.906 0.100 1.323</size></box></geometry>
+        <material><ambient>0.45 0.38 0.30 1</ambient><diffuse>0.72 0.62 0.48 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="wall_right_0">
+      <pose>33.912 -1.850 0.264 0 0 1.57545</pose>
+      <collision name="collision"><geometry><box><size>27.500 0.100 1.366</size></box></geometry></collision>
+      <visual name="visual">
+        <geometry><box><size>27.500 0.100 1.366</size></box></geometry>
+        <material><ambient>0.45 0.38 0.30 1</ambient><diffuse>0.72 0.62 0.48 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="wall_right_1">
+      <pose>33.839 13.700 0.643 0 0 1.57545</pose>
+      <collision name="collision"><geometry><box><size>0.600 0.100 1.786</size></box></geometry></collision>
+      <visual name="visual">
+        <geometry><box><size>0.600 0.100 1.786</size></box></geometry>
+        <material><ambient>0.45 0.38 0.30 1</ambient><diffuse>0.72 0.62 0.48 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="wall_bottom_0">
+      <pose>-20.050 -15.417 0.225 0 0 0.00716</pose>
+      <collision name="collision"><geometry><box><size>28.501 0.100 1.279</size></box></geometry></collision>
+      <visual name="visual">
+        <geometry><box><size>28.501 0.100 1.279</size></box></geometry>
+        <material><ambient>0.45 0.38 0.30 1</ambient><diffuse>0.72 0.62 0.48 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="wall_bottom_1">
+      <pose>0.100 -15.273 0.155 0 0 0.00716</pose>
+      <collision name="collision"><geometry><box><size>7.200 0.100 1.229</size></box></geometry></collision>
+      <visual name="visual">
+        <geometry><box><size>7.200 0.100 1.229</size></box></geometry>
+        <material><ambient>0.45 0.38 0.30 1</ambient><diffuse>0.72 0.62 0.48 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="wall_bottom_2">
+      <pose>19.700 -15.133 0.163 0 0 0.00716</pose>
+      <collision name="collision"><geometry><box><size>28.601 0.100 1.235</size></box></geometry></collision>
+      <visual name="visual">
+        <geometry><box><size>28.601 0.100 1.235</size></box></geometry>
+        <material><ambient>0.45 0.38 0.30 1</ambient><diffuse>0.72 0.62 0.48 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

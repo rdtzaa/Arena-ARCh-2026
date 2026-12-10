@@ -1,0 +1,8 @@
+newmtl regolith
+Ka 0.3 0.3 0.3
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+Ns 5
+d 1.0
+illum 2
+map_Kd arena_texture.png

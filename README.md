@@ -1,0 +1,65 @@
+# Arena ARCh 2025 untuk Gazebo Classic 11
+
+Arena dibangun dari hasil scan LiDAR `LiDAR/ARCh_2025_1_3m.ply` dan prop STL di `Props/`
+menggunakan `tools/build_arena.py`.
+
+## Menjalankan
+
+```bash
+# Gazebo saja
+./gazebo/run_arena.sh
+
+# ROS 2 Humble (gazebo_ros; /spawn_entity tersedia untuk spawn robot)
+source /opt/ros/humble/setup.bash
+ros2 launch gazebo/launch/arch_arena.launch.py            # dengan GUI
+ros2 launch gazebo/launch/arch_arena.launch.py gui:=false # headless
+```
+
+Kalau world dibuka dengan cara lain, tambahkan `gazebo/models` ke `GAZEBO_MODEL_PATH`.
+
+## Isi
+
+| Path | Isi |
+|---|---|
+| `worlds/arch_arena.world` | World: arena + 4 prop + matahari + lantai pengaman di luar arena |
+| `models/arch_arena` | Terrain: visual OBJ bertekstur (10 cm, 410k segitiga), collision STL (20 cm, 102k segitiga), dinding batas berupa box |
+| `models/arch_lander`, `arch_solar_array`, `arch_processing_plant`, `arch_comms_tower` | Prop dari STL lomba, sudah dikonversi ke meter dengan origin di tengah-bawah |
+
+## Koordinat
+
+Koordinat **sama persis dengan point cloud** (meter, z ke atas). Lapangan kira-kira
+x −34,2 … 33,9 m dan y −15,2 … 13 m, dengan lantai di z ≈ −0,35 … 0,1 m.
+Spawn robot di z ≈ 0,3 m (misalnya `-x 0 -y -12 -z 0.3`).
+
+| Objek | x | y | yaw |
+|---|---|---|---|
+| Lander | −6,60 | −3,10 | 169,5° |
+| Solar Array | 20,05 | −3,75 | 65,8° |
+| Processing Plant | −22,50 | 4,60 | 209,8° |
+| Comms Tower | −9,60 | 5,35 | 219,5° |
+| Pintu masuk (dinding bawah, y ≈ −15,3) | −5,8 … −3,5 dan 3,7 … 5,4 | | |
+
+Pose prop diperkirakan otomatis dengan mencocokkan footprint STL dengan scan.
+
+## Batasan
+
+- **Terrain 2,5D**: satu ketinggian per sel 10 cm. Kawah, gundukan, parit, dan batu
+  terekam dengan baik, tetapi bagian yang menggantung (overhang) akan menjadi padat.
+- **Scan dipotong di ±3 m**, tetapi tidak ada bagian lapangan yang lebih tinggi dari itu
+  selain prop, dan prop memakai STL lengkap.
+- **Objek yang dihapus dari scan**: prop (diganti dengan STL), dinding (diganti dengan box),
+  semua yang berada di luar dinding (tribun, kontainer), noise LiDAR, dan 26 objek
+  setinggi ±1,3–1,8 m di tepi lapangan yang tampaknya orang. Kalau ternyata ada yang
+  merupakan tiang asli, set `REMOVE_PEOPLE = False` di `tools/build_arena.py`.
+- **Sisi atas lapangan (y ≈ 13) terbuka**, karena memang tidak ada dinding di scan. Di luar
+  terrain ada bidang datar di z ≈ −0,41 supaya robot tidak jatuh tanpa batas.
+
+## Membangun ulang
+
+```bash
+python3 -I tools/build_arena.py LiDAR/ARCh_2025_1_3m.ply Props gazebo
+python3 -I tools/verify.py LiDAR/ARCh_2025_1_3m.ply Props gazebo /tmp/out   # hillshade + overlay prop
+```
+
+Parameter (resolusi, area crop, dinding, filter orang) ada di bagian atas
+`tools/build_arena.py`. Proses build hanya butuh numpy, scipy, OpenCV, dan sekitar 5 detik.
