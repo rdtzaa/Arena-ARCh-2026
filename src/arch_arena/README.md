@@ -1,4 +1,4 @@
-# Arena ARCh 2025 untuk Gazebo Classic 11
+# Arena ARCh 2025 untuk Gazebo Harmonic
 
 Arena dibangun dari hasil scan LiDAR `ARCh_2025_1_3m.ply` dan prop STL lomba
 menggunakan `tools/build_arena.py`. Ini package ROS 2 `arch_arena` di workspace ini
@@ -15,8 +15,10 @@ ros2 launch arch_arena arch_arena.launch.py gui:=false   # headless
 ./run_arena.sh
 ```
 
-Path model diatur otomatis lewat `<gazebo_ros gazebo_model_path=.../>` di `package.xml`.
-Kalau world dibuka dengan cara lain, tambahkan folder `models/` package ini ke `GAZEBO_MODEL_PATH`.
+Path model diatur otomatis saat `install/setup.bash` di-source (`hooks/arch_arena.dsv`).
+Kalau world dibuka dengan cara lain, tambahkan folder `models/` package ini ke `GZ_SIM_RESOURCE_PATH`.
+World sudah memuat plugin Sensors, Imu, dan Contact, jadi kamera, lidar, IMU, dan sensor
+kontak di robot langsung bekerja.
 
 ## Isi
 

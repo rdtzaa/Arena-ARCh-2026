@@ -1,4 +1,4 @@
-# Arena ARCh 2026: workspace simulasi (ROS 2 Humble + Gazebo Classic 11)
+# Arena ARCh 2026: workspace simulasi (ROS 2 Humble + Gazebo Harmonic)
 
 | Package | Isi |
 |---|---|
@@ -7,10 +7,14 @@
 
 ## Build
 
+Butuh Gazebo Harmonic dan `ros_gz` versi Harmonic (paket `ros-humble-ros-gz` biasa dibuat
+untuk Fortress dan tidak cocok): `gz-harmonic` dan `ros-humble-ros-gzharmonic` dari
+packages.osrfoundation.org.
+
 ```bash
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install
-source install/setup.bash
+source install/setup.bash        # juga mengisi GZ_SIM_RESOURCE_PATH (folder model dan mesh)
 ```
 
 ## Menjalankan
@@ -33,9 +37,11 @@ ros2 launch arch_arena arch_arena.launch.py
 | Topik / frame | Keterangan |
 |---|---|
 | `/cmd_vel` (`geometry_msgs/Twist`) | masukan: `linear.x` (m/s), `angular.z` (rad/s) |
-| `/odom` (`nav_msgs/Odometry`) | odometri dari plugin diff_drive (`odom` → `base_footprint`) |
+| `/odom` (`nav_msgs/Odometry`) | pose **ground truth** dalam koordinat world (`odom` → `base_footprint`), tanpa drift |
 | `/joint_states` | posisi/kecepatan 4 roda |
-| `/tf`, `/robot_description` | dari `robot_state_publisher` (`use_sim_time`) |
+| `/tf`, `/robot_description` | `odom` → `base_footprint` dari Gazebo, sisanya dari `robot_state_publisher` (`use_sim_time`) |
+| `/clock` | waktu simulasi |
+| `/wheel_odom` (hanya topik Gazebo) | odometri dari putaran roda; galat yaw sekitar 8% saat putar di tempat. Tambahkan ke `ros_gz_bridge` untuk menguji odometri yang realistis |
 | frame | `odom` → `base_footprint` (di tanah) → `base_link` (pelat atas, +0,515 m) → `steerN_link` → `wheelN_link` |
 
 Model Gazebo ada di `src/rover_steering_v1/urdf/rover_gazebo.urdf.xacro`. File URDF hasil
@@ -46,15 +52,19 @@ ekspor SolidWorks tidak diubah. Pengaturan untuk simulasi:
   wheel2 dan wheel4 berputar terbalik.
 - **Collision sederhana**: silinder untuk roda (r 0,1412 m, lebar 0,165 m) dan box untuk
   bodi. Mesh asli hanya dipakai untuk tampilan.
-- **Gesekan ban**: longitudinal 1,0, lateral 0,5, dengan `fdir1` = sumbu roda. Tanpa
-  `fdir1`, ODE memberi gesekan berbeda pada roda diagonal, dan karena jarak roda
-  depan–belakang ≈ jarak kiri–kanan, rover tidak bisa berbelok di tempat.
+- **Gesekan ban**: longitudinal 1,0, lateral 0,5, dengan `fdir1` = sumbu roda supaya
+  kedua nilai itu mengikuti arah roda. Gesekan lateral yang lebih rendah diperlukan agar
+  rover bisa berbelok di tempat (jarak roda depan–belakang ≈ jarak kiri–kanan).
 - **Torsi roda maks. 20 Nm** (argumen launch `max_wheel_torque`). Nilai `effort` 4,33 Nm di
   URDF ekspor **tidak cukup**: dengan massa rover 42,6 kg (sudah dipastikan sesuai rover
-  asli) rover tidak bisa berbelok dan meluncur di turunan.
+  asli) rover bisa maju tetapi tidak bisa berbelok di tempat.
 
-Hasil uji di arena (20 Nm): maju 0,49/0,5 m/s, mundur 0,28/0,3 m/s, belok di tempat
-0,46/0,5 rad/s, berhenti meluncur 4 cm.
+Hasil uji di arena (Harmonic, 20 Nm): maju 0,50/0,5 m/s, mundur 0,30/0,3 m/s, belok di
+tempat 0,44–0,48/0,5 rad/s, berhenti meluncur 3 cm, real-time factor 1,0.
+
+**Rover tidak berputar tepat di porosnya.** Saat putar di tempat selama 7 detik, pusatnya
+bergeser 0,1–0,4 m di arena dan 0,7 m di lantai rata. Gazebo Classic memberi hasil yang
+sama (0,1–0,45 m dan 0,72 m).
 
 ## Dimensi rover (dihitung dari mesh URDF)
 
