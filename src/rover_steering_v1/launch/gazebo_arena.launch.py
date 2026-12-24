@@ -37,7 +37,7 @@ def generate_launch_description():
         DeclareLaunchArgument("z", default_value="0.0"),
         DeclareLaunchArgument("yaw", default_value="0.0"),
         DeclareLaunchArgument("max_wheel_torque", default_value="20.0",
-                              description="Nm per wheel for the diff_drive plugin"),
+                              description="Nm per wheel (joint effort limit)"),
         DeclareLaunchArgument("wheel_mu_lateral", default_value="0.5",
                               description="sideways tyre friction (longitudinal is 1.0)"),
     ]
@@ -55,12 +55,28 @@ def generate_launch_description():
     )
 
     spawn = Node(
-        package="gazebo_ros",
-        executable="spawn_entity.py",
-        arguments=["-topic", "robot_description", "-entity", "rover",
+        package="ros_gz_sim",
+        executable="create",
+        arguments=["-topic", "robot_description", "-name", "rover",
                    "-x", LaunchConfiguration("x"), "-y", LaunchConfiguration("y"),
                    "-z", LaunchConfiguration("z"), "-Y", LaunchConfiguration("yaw")],
         output="screen",
     )
 
-    return LaunchDescription(args + [arena, robot_state_publisher, spawn])
+    # Gazebo <-> ROS topics of the rover ("]" = ROS to Gazebo, "[" = Gazebo to ROS);
+    # /clock is bridged by the arena launch file
+    bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        name="rover_bridge",
+        arguments=[
+            "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
+            "/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
+            "/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V",
+            "/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model",
+        ],
+        parameters=[{"use_sim_time": True}],
+        output="screen",
+    )
+
+    return LaunchDescription(args + [arena, robot_state_publisher, spawn, bridge])
