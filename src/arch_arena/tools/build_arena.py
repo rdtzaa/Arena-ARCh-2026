@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Gazebo Classic 11 arena from the ARCh 2025 LiDAR point cloud + prop STLs.
+"""Build a Gazebo Harmonic (gz-sim 8) arena from the ARCh 2025 LiDAR point cloud + prop STLs.
 
 Usage:
     python3 -I build_arena.py <cloud.ply> <props_dir> <out_dir>
@@ -463,7 +463,6 @@ def write_arena_model(d, walls):
         <geometry><mesh><uri>model://arch_arena/meshes/arena_collision.stl</uri></mesh></geometry>
         <surface>
           <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
-          <contact><ode><min_depth>0.003</min_depth></ode></contact>
         </surface>
       </collision>
       <visual name="visual">
@@ -515,6 +514,94 @@ MODEL_CONFIG = """<?xml version="1.0"?>
 """
 
 
+def _floating(filename, x=0, y=0, w=5, h=5):
+    return """      <plugin filename="{0}" name="{0}">
+        <gz-gui>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">{1}</property>
+          <property key="y" type="double">{2}</property>
+          <property key="width" type="double">{3}</property>
+          <property key="height" type="double">{4}</property>
+        </gz-gui>
+      </plugin>
+""".format(filename, x, y, w, h)
+
+
+# gz-sim has no <gui><camera>: the start view is a property of the 3D view plugin, and a
+# world that lists one GUI plugin has to list all of them.
+GUI = """    <gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="state" type="string">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.45 0.45 0.45</ambient_light>
+        <background_color>0.62 0.72 0.85</background_color>
+        <camera_pose>-45 -35 30 0 0.55 0.65</camera_pose>
+      </plugin>
+""" + "".join(_floating(p) for p in (
+    "GzSceneManager", "InteractiveViewControl", "CameraTracking", "EntityContextMenuPlugin",
+    "SelectEntities", "MarkerManager", "VisualizationCapabilities", "Spawn")) + "".join((
+    _floating("Shapes", 0, 0, 300, 50), _floating("Lights", 300, 0, 150, 50),
+    _floating("TransformControl", 0, 50, 250, 50), _floating("Screenshot", 250, 50, 50, 50),
+    _floating("CopyPaste", 300, 50, 100, 50))) + """      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="height" type="double">72</property>
+          <property key="z" type="double">1</property>
+          <property key="state" type="string">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>true</start_paused>
+        <use_event>true</use_event>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="height" type="double">110</property>
+          <property key="width" type="double">290</property>
+          <property key="z" type="double">1</property>
+          <property key="state" type="string">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+      <plugin filename="ComponentInspector" name="Component inspector">
+        <gz-gui>
+          <property key="state" type="string">docked</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree">
+        <gz-gui>
+          <property key="state" type="string">docked</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+    </gui>
+"""
+
+
 def write_world(path, poses, zmin):
     includes = "\n".join(
         """    <include>
@@ -523,18 +610,34 @@ def write_world(path, poses, zmin):
       <pose>{x:.3f} {y:.3f} {z:.3f} 0 0 {yaw:.4f}</pose>
     </include>""".format(n=n, x=x, y=y, z=z, yaw=yaw) for n, (x, y, z, yaw) in poses.items())
     open(path, "w").write("""<?xml version="1.0"?>
-<sdf version="1.6">
+<sdf version="1.9">
   <world name="arch_arena">
-    <physics type="ode">
+    <physics name="1ms" type="dart">
       <max_step_size>0.001</max_step_size>
-      <real_time_update_rate>1000</real_time_update_rate>
+      <real_time_factor>1.0</real_time_factor>
     </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <!-- needed as soon as a robot carries cameras/lidars, an IMU or contact sensors -->
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
     <scene>
       <ambient>0.45 0.45 0.45 1</ambient>
       <background>0.62 0.72 0.85 1</background>
       <shadows>false</shadows>
     </scene>
-    <include><uri>model://sun</uri></include>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <cast_shadows>false</cast_shadows>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
 
     <!-- safety floor outside the scanned area (the field's top side is open) -->
     <model name="outer_ground">
@@ -559,14 +662,9 @@ def write_world(path, poses, zmin):
     <!-- props: positions/yaw estimated from the scan by tools/build_arena.py -->
 {includes}
 
-    <gui fullscreen="0">
-      <camera name="user_camera">
-        <pose>-45 -35 30 0 0.55 0.65</pose>
-      </camera>
-    </gui>
-  </world>
+{gui}  </world>
 </sdf>
-""".format(gz=zmin - 0.05, includes=includes))
+""".format(gz=zmin - 0.05, includes=includes, gui=GUI))
 
 
 if __name__ == "__main__":

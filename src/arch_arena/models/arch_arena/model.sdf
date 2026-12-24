@@ -7,7 +7,6 @@
         <geometry><mesh><uri>model://arch_arena/meshes/arena_collision.stl</uri></mesh></geometry>
         <surface>
           <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
-          <contact><ode><min_depth>0.003</min_depth></ode></contact>
         </surface>
       </collision>
       <visual name="visual">
