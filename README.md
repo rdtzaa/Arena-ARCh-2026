@@ -4,7 +4,9 @@
 |---|---|
 | [`src/arch_arena`](src/arch_arena) | Arena lomba ARCh 2025 dari scan LiDAR (terrain, dinding, 4 prop) + launch Gazebo |
 | [`src/arch_excavation_arena`](src/arch_excavation_arena) | Arena Excavation & Autonomy Task ARCh 2027 (task ke-4), dihasilkan dari satu file config + launch dengan rover dan kamera depan |
+| [`src/arch_task4_autonomy`](src/arch_task4_autonomy) | Fase otonom task ke-4 di arena itu: FAST-LIO, Nav2, misi, dan wasit, dengan satu perintah launch |
 | [`src/rover_steering_v1`](src/rover_steering_v1) | Rover Steering v1 (ekspor SolidWorks) + URDF Gazebo differential drive + launch spawn ke arena |
+| [`src/FAST_LIO_ROS2`](src/FAST_LIO_ROS2), [`src/livox_ros_driver2`](src/livox_ros_driver2) | Lokalisasi LiDAR-IMU dan format pesan Livox, disalin dari `rover_base` |
 
 ## Build
 
