@@ -13,3 +13,6 @@ heightgrid_10cm.npy
 build/
 install/
 log/
+
+# about 100 MB of GIFs and PDFs that came with FAST-LIO; not needed to build or run
+src/FAST_LIO_ROS2/doc/
