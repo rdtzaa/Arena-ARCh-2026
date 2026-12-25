@@ -3,6 +3,7 @@
 | Package | Isi |
 |---|---|
 | [`src/arch_arena`](src/arch_arena) | Arena lomba ARCh 2025 dari scan LiDAR (terrain, dinding, 4 prop) + launch Gazebo |
+| [`src/arch_excavation_arena`](src/arch_excavation_arena) | Arena Excavation & Autonomy Task ARCh 2027 (task ke-4), dihasilkan dari satu file config + launch dengan rover dan kamera depan |
 | [`src/rover_steering_v1`](src/rover_steering_v1) | Rover Steering v1 (ekspor SolidWorks) + URDF Gazebo differential drive + launch spawn ke arena |
 
 ## Build
