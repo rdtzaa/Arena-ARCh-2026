@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+  Rover Steering v1 plus a front camera. The rover itself comes unchanged from
+  rover_steering_v1; only the camera is defined here.
+
+  The real camera has not been chosen, so all of its values are ASSUMPTIONS: resolution and
+  field of view of an Intel RealSense D435 colour stream (69 x 42 deg, 1280 x 720), level, in
+  the middle of the front face of the body. The top plate ends 0.225 m ahead of the rover centre
+  and is 0.515 m above the ground (measured from base_link.STL); a higher camera gets a mast.
+-->
+<robot name="rover_steering_v1" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find rover_steering_v1)/urdf/rover_gazebo.urdf.xacro"/>
+
+  <xacro:arg name="camera_height" default="0.5"/>     <!-- lens above the ground (m) -->
+  <xacro:arg name="camera_x" default="0.25"/>         <!-- lens ahead of the rover centre (m) -->
+  <xacro:arg name="camera_pitch" default="0.0"/>      <!-- rad, positive looks down -->
+  <xacro:arg name="camera_hfov" default="1.2043"/>    <!-- rad, 69 deg -->
+  <xacro:arg name="camera_width" default="1280"/>     <!-- px -->
+  <xacro:arg name="camera_height_px" default="720"/>  <!-- px -->
+  <xacro:arg name="camera_rate" default="15"/>        <!-- Hz -->
+
+  <xacro:property name="camera_height" value="$(arg camera_height)"/>
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.072"/>
+      <inertia ixx="5e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="5e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.0135 0 0"/>
+      <geometry><box size="0.025 0.090 0.025"/></geometry>
+      <material name="camera_grey"><color rgba="0.25 0.25 0.27 1"/></material>
+    </visual>
+    <!-- mast from the front face of the body (0.45 m above the ground) up to the camera -->
+    <visual>
+      <origin xyz="-0.020 0 ${(0.45 - float(camera_height)) / 2}"/>
+      <geometry><box size="0.010 0.030 ${float(camera_height) - 0.45 + 0.025}"/></geometry>
+      <material name="camera_grey"/>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="$(arg camera_x) 0 $(arg camera_height)" rpy="0 $(arg camera_pitch) 0"/>
+    <parent link="base_footprint"/>
+    <child link="camera_link"/>
+  </joint>
+  <!-- image frame: z forward, x right, y down -->
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5707963 0 -1.5707963"/>
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+    <sensor name="front_camera" type="camera">
+      <topic>camera/image_raw</topic>
+      <update_rate>$(arg camera_rate)</update_rate>
+      <camera>
+        <optical_frame_id>camera_optical_frame</optical_frame_id>
+        <horizontal_fov>$(arg camera_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg camera_width)</width>
+          <height>$(arg camera_height_px)</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip><near>0.05</near><far>50</far></clip>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.007</stddev></noise>
+      </camera>
+    </sensor>
+  </gazebo>
+</robot>
