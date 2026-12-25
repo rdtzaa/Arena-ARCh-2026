@@ -1,0 +1,94 @@
+# Layout arena Excavation & Autonomy Task, ARCh 2027 (task ke-4).
+# Satu-satunya sumber untuk tools/generate_arena.py. Setelah mengubah file ini, jalankan
+# ./verify.sh (generate + build + semua cek) dari folder package.
+#
+# [RULE x.y]  nilai dari ARCh 2027 Rules and Requirements v1.0
+# [ASUMSI]    tidak disebut di rules; ganti begitu participant handbook 2027 keluar
+#
+# Koordinat (meter): x = 0 di dinding ujung RAZ, membesar ke arah BCZ.
+#                    y = 0 di dinding kanan (dilihat dari RAZ ke BCZ), membesar ke kiri.
+#                    z = 0 di permukaan regolith.
+# Panjang dan posisi boleh ditulis dalam meter (4.2) atau persen ukuran arena ("42%").
+# Persen x dihitung dari panjang arena, persen y dari lebarnya.
+
+arena:
+  length: 10.0            # [RULE 8.4.1, 12.4.1] sekitar 4 x 10 m, tidak lebih kecil
+  width: 4.0              # [RULE 8.4.1, 12.4.1]
+
+walls:                    # [RULE 12.4.3] arena berdinding; ukurannya [ASUMSI]
+  height: 0.8             # [ASUMSI] di atas regolith; taksiran dari foto Figure 8.1
+  thickness: 0.3          # [ASUMSI]
+
+zones:                    # [RULE 12.4.1] RAZ dan BCZ dipisahkan OZ; panjangnya [ASUMSI]
+  raz_length: 33.3%       # [ASUMSI] Figure 8.1: RAZ 2,4 m dari 7,2 m
+  bcz_side_length: 33.3%  # [ASUMSI] sisi arena tempat BCZ; sisanya di tengah adalah OZ
+
+bcz:
+  length: 2.0             # [RULE 12.10.2]
+  width: 0.7              # [RULE 12.10.2]
+  long_axis: x            # [ASUMSI] sisi 2 m searah panjang arena, seperti Figure 8.1
+  x: 86%                  # [ASUMSI] titik tengah; Figure 8.1: ujung jauh, sisi kiri
+  y: 83%                  # [ASUMSI]
+  sticks:                 # [RULE 12.10.2] tongkat belang merah-putih, ditanam tegak
+    max_spacing: 1.0      # [ASUMSI] tongkat di 4 sudut, ditambah di sisi yang lebih panjang dari ini
+    diameter: 0.03        # [ASUMSI]
+    height: 0.5           # [ASUMSI] bagian di atas regolith
+    buried: 0.3           # [ASUMSI] bagian yang tertanam
+    stripe: 0.1           # [ASUMSI] tinggi tiap belang
+
+start_zone:
+  size: 1.5               # [ASUMSI] bujur sangkar ("starting square", rule 12.6.1); rover 1,13 x 1,01 m
+
+# Rules bertentangan: 12.4.1 menaruh start di dalam RAZ, 12.7.1 menyuruh rover melewati OZ
+# menuju RAZ. Tiap layout menjadi satu world. x, y = titik tengah start zone; heading dalam
+# derajat (0 = ke arah BCZ, 180 = ke arah RAZ).
+layouts:
+  start_raz: {x: 10%, y: 25%, heading: 0}      # [RULE 12.4.1] zona; posisi [ASUMSI] Figure 8.1
+  start_bcz: {x: 90%, y: 25%, heading: 180}    # [RULE 12.7.1] zona; posisi [ASUMSI]
+
+# size = diameter terbesar batu, termasuk bagian yang tertanam.
+# [RULE 8.4.3.1] maksimal 0.40. Jumlah, posisi, dan ukuran tiap batu [ASUMSI]: dua gugusan
+# seperti Figure 8.1 (kanan di awal OZ, kiri di depan BCZ) dan beberapa batu kecil.
+rocks:
+  - {x: 41.5%, y: 22%, size: 0.38}
+  - {x: 45.5%, y: 11%, size: 0.30}
+  - {x: 47.0%, y: 27%, size: 0.25}
+  - {x: 39.0%, y: 8%,  size: 0.22}
+  - {x: 61.0%, y: 72%, size: 0.35}
+  - {x: 58.0%, y: 84%, size: 0.28}
+  - {x: 64.0%, y: 82%, size: 0.40}
+  - {x: 61.0%, y: 93%, size: 0.24}
+  - {x: 37.0%, y: 92%, size: 0.16}
+  - {x: 53.0%, y: 14%, size: 0.13}
+
+# [RULE 8.4.3.2] lebar dan kedalaman maksimal 0.40. Jumlah, posisi, dan ukuran [ASUMSI].
+craters:
+  - {x: 43.0%, y: 84%, width: 0.36, depth: 0.08}
+  - {x: 62.0%, y: 14%, width: 0.38, depth: 0.09}
+  - {x: 52.0%, y: 80%, width: 0.28, depth: 0.05}
+
+tags:                     # [RULE 12.4.3] AprilTag di dinding; semua rinciannya [ASUMSI]
+  family: tag36h11        # [ASUMSI] satu-satunya family yang didukung generator
+  size: 0.20              # [ASUMSI] sisi luar kotak hitam; papan putihnya 0.25 m
+  height: 0.45            # [ASUMSI] titik tengah tag di atas regolith
+  # wall: raz_end (x = 0), bcz_end (x = panjang), right (y = 0), left (y = lebar)
+  # along: posisi sepanjang dinding (y untuk raz_end/bcz_end, x untuk right/left)
+  items:
+    - {id: 0, wall: bcz_end, along: 25%}
+    - {id: 1, wall: bcz_end, along: 60%}
+    - {id: 2, wall: left,    along: 81%}
+    - {id: 3, wall: left,    along: 50%}
+    - {id: 4, wall: left,    along: 17%}
+    - {id: 5, wall: raz_end, along: 60%}
+    - {id: 6, wall: raz_end, along: 25%}
+    - {id: 7, wall: right,   along: 17%}
+    - {id: 8, wall: right,   along: 50%}
+    - {id: 9, wall: right,   along: 83%}
+
+terrain:                  # [RULE 8.4.2, 8.4.3, 12.4.2] regolith abu-abu, relatif datar
+  grid: 0.025             # [ASUMSI] jarak titik mesh
+  fine_rms: 0.002         # [ASUMSI] kekasaran halus; permukaan datar sempurna membuat rover berputar terlalu cepat
+  coarse_rms: 0.004       # [ASUMSI] gelombang landai selebar jejak kaki
+  bed_depth: 0.5          # [ASUMSI] tebal lapisan regolith di dalam dinding
+  friction: 0.8           # [ASUMSI] sama dengan src/arch_arena
+  seed: 2027              # mengacak kekasaran dan bentuk batu

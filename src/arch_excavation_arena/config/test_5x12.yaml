@@ -1,0 +1,6 @@
+# Config uji: hanya ukuran arena yang diubah, sisanya mengikuti arena.yaml. Dipakai
+# tools/verify.py untuk membuktikan bahwa generator parametrik.
+base: arena.yaml
+arena:
+  length: 12.0
+  width: 5.0
