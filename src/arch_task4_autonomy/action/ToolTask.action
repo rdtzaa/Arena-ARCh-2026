@@ -1,0 +1,8 @@
+# One job of the excavation tool: dig in the RAZ or dump into the BCZ.
+# The rover stands still while the job runs.
+---
+bool success
+bool placeholder      # true: nothing was moved, the server only waited
+string message
+---
+float32 progress      # 0..1

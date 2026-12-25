@@ -1,0 +1,51 @@
+# FAST-LIO for Velodyne VLP-16 in a 4 x 10 m arena.
+# Started from FAST_LIO_ROS2/config/velodyne.yaml; changed values say why.
+/**:
+    ros__parameters:
+        feature_extract_enable: false
+        point_filter_num: 2             # was 4; leaves a point every 0.4 deg, enough for small rocks
+        max_iteration: 3
+        filter_size_surf: 0.15          # was 0.5: too coarse for 0.8 m walls
+        filter_size_map: 0.15           # was 0.5
+        cube_side_length: 1000.0
+        runtime_pos_log_enable: false
+        map_file_path: ""
+
+        common:
+            lid_topic:  "/velodyne_points"
+            imu_topic:  "/imu/data"
+            time_sync_en: false
+            time_offset_lidar_to_imu: 0.0
+
+        preprocess:
+            lidar_type: 2
+            scan_line: 16               # was 32
+            blind: 0.6                  # was 2.0: hides the rover itself, keeps the walls
+            timestamp_unit: 0           # was 2; the adapter writes seconds
+            scan_rate: 10
+
+        mapping:
+            acc_cov: 0.1
+            gyr_cov: 0.01               # was 0.1: near a wall little ground is visible and the gyro must hold the pitch
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.00001           # was 0.0001
+            fov_degree:    360.0
+            det_range:     100.0
+            extrinsic_est_en:  false    # the mounting is known
+            # LiDAR position in the IMU frame; the launch file puts the simulated IMU accordingly
+            extrinsic_T: [ 0.0, 0.0, 0.08 ]
+            extrinsic_R: [ 1., 0., 0.,
+                            0., 1., 0.,
+                            0., 0., 1.]
+
+        publish:
+            path_en: true
+            effect_map_en: false
+            map_en: false
+            scan_publish_en:  true
+            dense_publish_en: true
+            scan_bodyframe_pub_en: true # /cloud_registered_body feeds the obstacle map
+
+        pcd_save:
+            pcd_save_en: false          # was true
+            interval: -1

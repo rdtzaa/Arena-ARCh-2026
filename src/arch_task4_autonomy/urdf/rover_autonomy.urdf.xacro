@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<!--
+  Rover Steering v1 (unchanged, from rover_steering_v1) plus a LiDAR and an IMU.
+
+  All mounting values are ASSUMPTIONS; the launch file fills them in from config/sensors.yaml.
+  The LiDAR stands on a mast at (lidar_x, 0, lidar_z) in base_footprint and is pitched forward.
+  The IMU has the same orientation as the LiDAR; ext_* is the LiDAR position in the IMU frame,
+  the same numbers as FAST-LIO's extrinsic_T.
+-->
+<robot name="rover_steering_v1" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find rover_steering_v1)/urdf/rover_gazebo.urdf.xacro"/>
+
+  <xacro:arg name="lidar" default="mid360"/>
+  <xacro:arg name="lidar_x" default="0.2"/>
+  <xacro:arg name="lidar_z" default="0.7"/>
+  <xacro:arg name="lidar_pitch" default="0.4"/>      <!-- rad, positive looks down -->
+  <xacro:arg name="ext_x" default="0"/>
+  <xacro:arg name="ext_y" default="0"/>
+  <xacro:arg name="ext_z" default="0"/>
+  <xacro:arg name="h_samples" default="360"/>
+  <xacro:arg name="v_samples" default="56"/>
+  <xacro:arg name="v_min" default="-0.122"/>
+  <xacro:arg name="v_max" default="0.908"/>
+  <xacro:arg name="range_min" default="0.1"/>
+  <xacro:arg name="range_max" default="40"/>
+  <xacro:arg name="range_noise" default="0.02"/>
+  <xacro:arg name="lidar_rate" default="10"/>
+  <xacro:arg name="imu_rate" default="200"/>
+  <xacro:arg name="gyro_noise" default="0.002"/>     <!-- rad/s, per sample -->
+  <xacro:arg name="accel_noise" default="0.02"/>     <!-- m/s2, per sample -->
+
+  <xacro:property name="lidar_z" value="$(arg lidar_z)"/>
+
+  <link name="lidar_link">
+    <inertial>
+      <mass value="0.265"/>
+      <inertia ixx="2e-4" ixy="0" ixz="0" iyy="2e-4" iyz="0" izz="2e-4"/>
+    </inertial>
+    <visual>
+      <geometry><cylinder radius="0.033" length="0.06"/></geometry>
+      <material name="lidar_dark"><color rgba="0.15 0.15 0.17 1"/></material>
+    </visual>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="$(arg lidar_x) 0 $(arg lidar_z)" rpy="0 $(arg lidar_pitch) 0"/>
+    <parent link="base_footprint"/>
+    <child link="lidar_link"/>
+  </joint>
+  <!-- mast from the top plate (0.515 m) to just below the LiDAR -->
+  <link name="lidar_mast">
+    <visual>
+      <origin xyz="0 0 ${(0.515 + float(lidar_z) - 0.04) / 2}"/>
+      <geometry><cylinder radius="0.015" length="${max(0.01, float(lidar_z) - 0.04 - 0.515)}"/></geometry>
+      <material name="lidar_dark"/>
+    </visual>
+  </link>
+  <joint name="lidar_mast_joint" type="fixed">
+    <origin xyz="$(arg lidar_x) 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="lidar_mast"/>
+  </joint>
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="${-float('$(arg ext_x)')} ${-float('$(arg ext_y)')} ${-float('$(arg ext_z)')}"/>
+    <parent link="lidar_link"/>
+    <child link="imu_link"/>
+  </joint>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>lidar</topic>
+      <update_rate>$(arg lidar_rate)</update_rate>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>$(arg h_samples)</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>${3.14159265 - 2 * 3.14159265 / int('$(arg h_samples)')}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>$(arg v_samples)</samples>
+            <resolution>1</resolution>
+            <min_angle>$(arg v_min)</min_angle>
+            <max_angle>$(arg v_max)</max_angle>
+          </vertical>
+        </scan>
+        <range><min>$(arg range_min)</min><max>$(arg range_max)</max><resolution>0.001</resolution></range>
+        <noise><type>gaussian</type><mean>0</mean><stddev>$(arg range_noise)</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <topic>imu</topic>
+      <always_on>true</always_on>
+      <update_rate>$(arg imu_rate)</update_rate>
+      <imu>
+        <enable_orientation>false</enable_orientation>
+        <angular_velocity>
+          <xacro:macro name="gauss" params="s"><noise type="gaussian"><mean>0</mean><stddev>${s}</stddev></noise></xacro:macro>
+          <x><xacro:gauss s="$(arg gyro_noise)"/></x>
+          <y><xacro:gauss s="$(arg gyro_noise)"/></y>
+          <z><xacro:gauss s="$(arg gyro_noise)"/></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><xacro:gauss s="$(arg accel_noise)"/></x>
+          <y><xacro:gauss s="$(arg accel_noise)"/></y>
+          <z><xacro:gauss s="$(arg accel_noise)"/></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+</robot>

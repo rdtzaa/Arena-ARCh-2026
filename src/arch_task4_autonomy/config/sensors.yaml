@@ -1,0 +1,25 @@
+# LiDAR and IMU of the simulated rover.
+# [DATASHEET] from the manufacturer   [ASUMSI] not decided for the real rover yet; the launch
+# arguments lidar_x, lidar_height and lidar_pitch override the mounting.
+mid360:
+  mount: {x: 0.20, z: 0.70, pitch: 0.60}    # [ASUMSI] m, m, rad (34 deg down): sees the ground from 0.8 m ahead
+  h_samples: 360                            # [ASUMSI] regular grid; the real scan does not repeat
+  v_samples: 56                             #   360 x 56 x 10 Hz = 201 600 points/s [DATASHEET 200 000]
+  v_min: -0.1222                            # [DATASHEET] -7 deg
+  v_max: 0.9076                             # [DATASHEET] +52 deg
+  range_min: 0.1                            # [DATASHEET]
+  range_max: 40.0                           # [DATASHEET] at 10 % reflectivity
+  range_noise: 0.02                         # [DATASHEET] 1 sigma at 10 m
+vlp16:
+  mount: {x: 0.20, z: 0.70, pitch: 0.20}    # [ASUMSI] 11 deg down: four rings still reach the far end wall
+  h_samples: 1800                           # [DATASHEET] 0.2 deg at 10 Hz
+  v_samples: 16                             # [DATASHEET]
+  v_min: -0.2618                            # [DATASHEET] -15 deg
+  v_max: 0.2618                             # [DATASHEET] +15 deg
+  range_min: 0.4                            # [ASUMSI]
+  range_max: 100.0                          # [DATASHEET]
+  range_noise: 0.03                         # [DATASHEET] typical accuracy
+imu:                                        # [ASUMSI] noise of a small MEMS IMU
+  imu_rate: 200                             # Hz
+  gyro_noise: 0.002                         # rad/s per sample
+  accel_noise: 0.02                         # m/s2 per sample
